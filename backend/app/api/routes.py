@@ -6,8 +6,10 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload
 
+from pydantic import BaseModel
+
 from app.database import get_session
-from app.models import Deal, Listing, Platform, ScrapeRun, ScrapeStatus
+from app.models import Deal, Listing, Platform, ScrapeRun, ScrapeStatus, WatchlistItem
 
 router = APIRouter()
 
@@ -212,3 +214,116 @@ async def trigger_scrape(
         "status": "running",
         "message": f"Scrape triggered for {platform.value}",
     }
+
+
+# === WATCHLIST ROUTES ===
+
+class WatchlistCreate(BaseModel):
+    name: str
+    keywords: list[str]
+    negative_keywords: list[str] = []
+    brand: str | None = None
+    reference: str | None = None
+    max_price: float
+    target_price: float | None = None
+    market_value: float | None = None
+    platforms: list[str] = ["ebay", "leboncoin", "vinted", "interencheres", "catawiki"]
+    match_all_keywords: bool = False
+    min_keyword_matches: int = 2
+    priority: int = 2
+    notes: str | None = None
+
+
+@router.get("/watchlist")
+async def list_watchlist(
+    active_only: bool = Query(True),
+    session: AsyncSession = Depends(get_session),
+):
+    query = select(WatchlistItem).order_by(WatchlistItem.priority, WatchlistItem.created_at.desc())
+    if active_only:
+        query = query.where(WatchlistItem.active.is_(True))
+
+    result = await session.execute(query)
+    items = result.scalars().all()
+
+    return [
+        {
+            "id": str(i.id),
+            "name": i.name,
+            "keywords": i.keywords,
+            "negative_keywords": i.negative_keywords,
+            "brand": i.brand,
+            "reference": i.reference,
+            "max_price": i.max_price,
+            "target_price": i.target_price,
+            "market_value": i.market_value,
+            "platforms": i.platforms,
+            "match_all_keywords": i.match_all_keywords,
+            "min_keyword_matches": i.min_keyword_matches,
+            "priority": i.priority,
+            "active": i.active,
+            "found": i.found,
+            "found_listing_url": i.found_listing_url,
+            "notes": i.notes,
+            "created_at": i.created_at.isoformat(),
+        }
+        for i in items
+    ]
+
+
+@router.post("/watchlist")
+async def add_watchlist_item(
+    item: WatchlistCreate,
+    session: AsyncSession = Depends(get_session),
+):
+    db_item = WatchlistItem(**item.model_dump())
+    session.add(db_item)
+    await session.commit()
+    await session.refresh(db_item)
+
+    return {
+        "id": str(db_item.id),
+        "name": db_item.name,
+        "message": f"'{db_item.name}' ajouté à la watchlist",
+    }
+
+
+@router.delete("/watchlist/{item_id}")
+async def remove_watchlist_item(
+    item_id: uuid.UUID,
+    session: AsyncSession = Depends(get_session),
+):
+    query = select(WatchlistItem).where(WatchlistItem.id == item_id)
+    result = await session.execute(query)
+    item = result.scalar_one_or_none()
+
+    if not item:
+        raise HTTPException(status_code=404, detail="Watchlist item not found")
+
+    item.active = False
+    await session.commit()
+
+    return {"message": f"'{item.name}' désactivé"}
+
+
+@router.post("/watchlist/{item_id}/found")
+async def mark_watchlist_found(
+    item_id: uuid.UUID,
+    listing_url: str = Query(None),
+    session: AsyncSession = Depends(get_session),
+):
+    query = select(WatchlistItem).where(WatchlistItem.id == item_id)
+    result = await session.execute(query)
+    item = result.scalar_one_or_none()
+
+    if not item:
+        raise HTTPException(status_code=404, detail="Watchlist item not found")
+
+    from datetime import datetime
+    item.found = True
+    item.found_at = datetime.utcnow()
+    item.found_listing_url = listing_url
+    item.active = False
+    await session.commit()
+
+    return {"message": f"'{item.name}' marqué comme trouvé !"}
