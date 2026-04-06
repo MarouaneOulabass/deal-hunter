@@ -1,0 +1,45 @@
+# Web framework
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+
+# Database
+sqlalchemy==2.0.36
+alembic==1.14.0
+asyncpg==0.30.0
+psycopg2-binary==2.9.10
+
+# Scraping
+httpx==0.28.1
+beautifulsoup4==4.12.3
+lxml==5.3.0
+playwright==1.49.1
+
+# eBay API
+ebaysdk==2.2.0
+
+# Task queue & scheduling
+celery==5.4.0
+redis==5.2.1
+apscheduler==3.10.4
+
+# AI
+anthropic==0.40.0
+
+# Alerts
+python-telegram-bot==21.9
+aiosmtplib==3.0.2
+
+# Utils
+pydantic==2.10.3
+pydantic-settings==2.7.0
+python-dotenv==1.0.1
+tenacity==9.0.0
+fuzzywuzzy==0.18.0
+python-Levenshtein==0.26.1
+
+# Testing
+pytest==8.3.4
+pytest-asyncio==0.25.0
+pytest-cov==6.0.0
+httpx==0.28.1
+factory-boy==3.3.1

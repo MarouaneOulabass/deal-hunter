@@ -1,0 +1,73 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-background: #0a0a0a;
+  --color-foreground: #ededed;
+  --color-surface: #1a1a2e;
+  --color-surface-alt: #16213e;
+  --color-accent: #0f3460;
+  --color-accent-light: #1a4a8a;
+  --color-highlight: #00b4d8;
+  --color-highlight-dim: #0090ad;
+  --color-orange: #e77f24;
+  --color-orange-dim: #b8631c;
+  --color-score-red: #ef4444;
+  --color-score-orange: #f59e0b;
+  --color-score-yellow: #eab308;
+  --color-score-green: #22c55e;
+  --color-border: #1e293b;
+  --color-border-light: #334155;
+  --color-muted: #94a3b8;
+  --color-muted-dark: #64748b;
+
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-sans);
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-background);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-border-light);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-muted-dark);
+}
+
+/* Custom range slider */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+  width: 100%;
+}
+input[type="range"]::-webkit-slider-track {
+  height: 4px;
+  background: var(--color-border);
+  border-radius: 2px;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  height: 16px;
+  width: 16px;
+  border-radius: 50%;
+  background: var(--color-highlight);
+  margin-top: -6px;
+}
